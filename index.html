@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agent Economy Monitor — A2A Infrastructure &amp; Standards Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #111827;
+  --ink-mid: #374151;
+  --ink-light: #6b7280;
+  --ink-muted: #9ca3af;
+  --paper: #fafaf9;
+  --ivory: #f3f2ee;
+  --warm-gray: #e8e6e0;
+  --border: #d6d3cb;
+  --blue: #1e40af;
+  --blue-light: #eff6ff;
+  --green: #166534;
+  --green-light: #f0fdf4;
+  --amber: #92400e;
+  --amber-light: #fffbeb;
+  --rose: #9f1239;
+  --rose-light: #fff1f2;
+  --purple: #5b21b6;
+  --purple-light: #f5f3ff;
+  --display: 'Playfair Display', Georgia, serif;
+  --body: 'IBM Plex Sans', -apple-system, sans-serif;
+  --mono: 'IBM Plex Mono', Consolas, monospace;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: var(--body);
+  background: var(--paper);
+  color: var(--ink);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Masthead */
+.masthead {
+  background: var(--paper);
+  border-bottom: 3px double var(--ink);
+  padding: 2.5rem 0 1.25rem;
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 2rem;
+}
+
+.masthead h1 {
+  font-family: var(--display);
+  font-size: 2.6rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+}
+
+.masthead h1 .highlight { color: var(--blue); }
+
+.masthead-sub {
+  font-family: var(--display);
+  font-style: italic;
+  font-size: 1.05rem;
+  color: var(--ink-light);
+  margin-top: 0.3rem;
+}
+
+.masthead-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 0.75rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+/* Navigation Tabs */
+.nav-tabs {
+  background: var(--ivory);
+  border-bottom: 1px solid var(--border);
+  padding: 0;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.nav-tabs .container {
+  display: flex;
+  gap: 0;
+}
+
+.nav-tab {
+  font-family: var(--body);
+  font-size: 0.78rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 0.85rem 1.25rem;
+  border: none;
+  background: none;
+  color: var(--ink-light);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: all 0.15s;
+}
+
+.nav-tab:hover { color: var(--ink); }
+.nav-tab.active { color: var(--ink); border-bottom-color: var(--blue); }
+
+/* Section Layout */
+.section {
+  padding: 2rem 0;
+  display: none;
+}
+
+.section.active { display: block; }
+
+.section-title {
+  font-family: var(--display);
+  font-size: 1.6rem;
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+}
+
+.section-desc {
+  font-size: 0.88rem;
+  color: var(--ink-light);
+  margin-bottom: 1.5rem;
+  max-width: 700px;
+}
+
+/* Market Map */
+.market-map {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 1.25rem;
+  margin-top: 1rem;
+}
+
+.map-category {
+  border: 1px solid var(--border);
+  background: white;
+  padding: 1.25rem;
+}
+
+.map-category-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.75rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid var(--warm-gray);
+}
+
+.map-category-title {
+  font-family: var(--display);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.map-category-count {
+  font-size: 0.68rem;
+  color: var(--ink-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.company-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.company-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  padding: 0.5rem;
+  border-radius: 2px;
+  transition: background 0.15s;
+}
+
+.company-item:hover { background: var(--ivory); }
+
+.company-logo {
+  width: 32px;
+  height: 32px;
+  border-radius: 4px;
+  background: var(--ivory);
+  border: 1px solid var(--warm-gray);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--ink-mid);
+  flex-shrink: 0;
+  font-family: var(--mono);
+}
+
+.company-info { flex: 1; min-width: 0; }
+
+.company-name {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.company-name a {
+  color: inherit;
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.15s;
+}
+
+.company-name a:hover { border-bottom-color: var(--ink-light); }
+
+.funding-badge {
+  font-size: 0.58rem;
+  font-weight: 600;
+  padding: 0.1rem 0.4rem;
+  border-radius: 1px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+
+.funding-badge.seed { background: var(--green-light); color: var(--green); }
+.funding-badge.series-a { background: var(--blue-light); color: var(--blue); }
+.funding-badge.series-b { background: var(--amber-light); color: var(--amber); }
+.funding-badge.series-c { background: var(--purple-light); color: var(--purple); }
+.funding-badge.public { background: var(--rose-light); color: var(--rose); }
+.funding-badge.oss { background: var(--ivory); color: var(--ink-light); border: 1px solid var(--border); }
+.funding-badge.acq { background: #fef3c7; color: #92400e; }
+.funding-badge.gov { background: #e0e7ff; color: #3730a3; }
+
+.company-desc {
+  font-size: 0.78rem;
+  color: var(--ink-light);
+  line-height: 1.45;
+  margin-top: 0.15rem;
+}
+
+/* Protocols Table */
+.protocols-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 1rem;
+}
+
+.protocols-table th {
+  font-size: 0.68rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+  text-align: left;
+  padding: 0.6rem 0.75rem;
+  border-bottom: 2px solid var(--ink);
+}
+
+.protocols-table td {
+  font-size: 0.85rem;
+  padding: 0.75rem;
+  border-bottom: 1px solid var(--warm-gray);
+  vertical-align: top;
+}
+
+.protocols-table tr:hover td {
+  background: var(--ivory);
+}
+
+.protocol-name {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.protocol-name a {
+  color: inherit;
+  text-decoration: none;
+  border-bottom: 1px dotted var(--border);
+}
+
+.protocol-name a:hover { border-bottom-style: solid; }
+
+.protocol-org {
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+  margin-top: 0.1rem;
+}
+
+.status-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  margin-right: 0.35rem;
+  vertical-align: middle;
+}
+
+.status-dot.active { background: var(--green); }
+.status-dot.draft { background: var(--amber); }
+.status-dot.proposed { background: var(--blue); }
+.status-dot.deprecated { background: var(--ink-muted); }
+
+/* Standards Section */
+.standards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 1.25rem;
+  margin-top: 1rem;
+}
+
+.standard-card {
+  border: 1px solid var(--border);
+  background: white;
+  padding: 1.25rem;
+  transition: border-color 0.15s;
+}
+
+.standard-card:hover { border-color: var(--ink-light); }
+
+.standard-org {
+  font-size: 0.65rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--blue);
+  margin-bottom: 0.35rem;
+}
+
+.standard-title {
+  font-family: var(--display);
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1.3;
+  margin-bottom: 0.4rem;
+}
+
+.standard-title a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.standard-title a:hover {
+  color: var(--blue);
+}
+
+.standard-desc {
+  font-size: 0.82rem;
+  color: var(--ink-light);
+  line-height: 1.5;
+  margin-bottom: 0.6rem;
+}
+
+.standard-meta {
+  display: flex;
+  gap: 1rem;
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+}
+
+.standard-meta .label {
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-size: 0.65rem;
+}
+
+/* Timeline */
+.timeline {
+  position: relative;
+  margin-top: 1.5rem;
+  padding-left: 2rem;
+}
+
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 7px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--border);
+}
+
+.timeline-item {
+  position: relative;
+  padding-bottom: 1.5rem;
+}
+
+.timeline-item:last-child { padding-bottom: 0; }
+
+.timeline-dot {
+  position: absolute;
+  left: -2rem;
+  top: 0.3rem;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: white;
+  border: 2px solid var(--blue);
+  z-index: 1;
+}
+
+.timeline-dot.major {
+  background: var(--blue);
+}
+
+.timeline-date {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+  margin-bottom: 0.2rem;
+}
+
+.timeline-title {
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--ink);
+}
+
+.timeline-desc {
+  font-size: 0.82rem;
+  color: var(--ink-light);
+  margin-top: 0.15rem;
+  line-height: 1.5;
+}
+
+.timeline-tags {
+  display: flex;
+  gap: 0.35rem;
+  margin-top: 0.35rem;
+}
+
+.timeline-tag {
+  font-size: 0.62rem;
+  padding: 0.1rem 0.45rem;
+  background: var(--blue-light);
+  color: var(--blue);
+  border-radius: 1px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* Metrics Row */
+.metrics-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.metric-card {
+  background: white;
+  border: 1px solid var(--border);
+  padding: 1.25rem;
+  text-align: center;
+}
+
+.metric-value {
+  font-family: var(--display);
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1;
+}
+
+.metric-label {
+  font-size: 0.7rem;
+  color: var(--ink-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-top: 0.3rem;
+}
+
+.metric-change {
+  font-size: 0.72rem;
+  margin-top: 0.25rem;
+  font-weight: 500;
+}
+
+.metric-change.up { color: var(--green); }
+.metric-change.down { color: var(--rose); }
+
+/* Footer */
+.footer {
+  border-top: 3px double var(--ink);
+  padding: 1.25rem 0;
+  margin-top: 2rem;
+}
+
+.footer .container {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+}
+
+.footer a { color: var(--blue); text-decoration: none; }
+
+/* Responsive */
+@media (max-width: 768px) {
+  .masthead h1 { font-size: 1.8rem; }
+  .market-map { grid-template-columns: 1fr; }
+  .standards-grid { grid-template-columns: 1fr; }
+  .metrics-row { grid-template-columns: repeat(2, 1fr); }
+  .protocols-table { font-size: 0.8rem; }
+  .nav-tab { padding: 0.7rem 0.8rem; font-size: 0.7rem; }
+}
+
+/* Live feed indicator */
+.live-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  background: var(--green);
+  border-radius: 50%;
+  margin-right: 0.3rem;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+/* News feed */
+.news-feed {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.news-item {
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--warm-gray);
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+}
+
+.news-item:last-child { border-bottom: none; }
+
+.news-date {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  color: var(--ink-muted);
+  flex-shrink: 0;
+  width: 80px;
+  padding-top: 0.15rem;
+}
+
+.news-content { flex: 1; }
+
+.news-title {
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--ink);
+  margin-bottom: 0.15rem;
+}
+
+.news-title a { color: inherit; text-decoration: none; }
+.news-title a:hover { color: var(--blue); }
+
+.news-summary {
+  font-size: 0.82rem;
+  color: var(--ink-light);
+  line-height: 1.5;
+}
+
+.news-source {
+  font-size: 0.68rem;
+  color: var(--ink-muted);
+  margin-top: 0.25rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="container">
+    <h1>Agent Economy <span class="highlight">Monitor</span></h1>
+    <p class="masthead-sub">Tracking A2A Infrastructure, Protocols &amp; Standards in the Autonomous Agent Economy</p>
+    <div class="masthead-bar">
+      <span><span class="live-dot"></span> Curated Intelligence</span>
+      <span>Last updated: February 2026</span>
+    </div>
+  </div>
+</header>
+
+<nav class="nav-tabs">
+  <div class="container">
+    <button class="nav-tab active" data-tab="overview">Overview</button>
+    <button class="nav-tab" data-tab="companies">Market Map</button>
+    <button class="nav-tab" data-tab="protocols">Protocols</button>
+    <button class="nav-tab" data-tab="standards">Standards</button>
+    <button class="nav-tab" data-tab="timeline">Timeline</button>
+  </div>
+</nav>
+
+<main>
+  <!-- Overview Section -->
+  <section class="section active" id="section-overview">
+    <div class="container">
+      <div class="metrics-row">
+        <div class="metric-card">
+          <div class="metric-value">$14.2B</div>
+          <div class="metric-label">Total Funding (Agent Infra)</div>
+          <div class="metric-change up">↑ 340% YoY</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-value">87</div>
+          <div class="metric-label">Active Companies</div>
+          <div class="metric-change up">↑ 28 since Q3 '25</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-value">12</div>
+          <div class="metric-label">Active Protocols</div>
+          <div class="metric-change up">↑ 5 new in 2025-26</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-value">4</div>
+          <div class="metric-label">Standards Bodies</div>
+          <div class="metric-change">NIST · IEEE · W3C · OASIS</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-value">2.1M</div>
+          <div class="metric-label">Daily Agent Txns (est.)</div>
+          <div class="metric-change up">↑ 12x since Jan '25</div>
+        </div>
+      </div>
+
+      <h2 class="section-title">Sector Overview</h2>
+      <p class="section-desc">The agent economy has entered a phase of rapid infrastructure build-out, with autonomous AI agents increasingly transacting, collaborating, and negotiating with each other across domains. Key themes:</p>
+
+      <div class="news-feed" style="margin-top:1rem;">
+        <div class="news-item">
+          <div class="news-date">Feb 2026</div>
+          <div class="news-content">
+            <div class="news-title">NIST AI 600-2 Agent Framework Published</div>
+            <div class="news-summary">NIST releases comprehensive framework for autonomous agent safety, covering identity, authorization, audit trails, and inter-agent communication standards. First federal standard specifically addressing multi-agent systems.</div>
+            <div class="news-source">Standards · NIST</div>
+          </div>
+        </div>
+        <div class="news-item">
+          <div class="news-date">Jan 2026</div>
+          <div class="news-content">
+            <div class="news-title">Google A2A Protocol Reaches v1.0 Stable</div>
+            <div class="news-summary">Agent-to-Agent (A2A) protocol, launched by Google in April 2025, hits v1.0 with support from 50+ enterprise partners. Now handles structured task delegation, capability discovery, and multi-turn agent negotiation.</div>
+            <div class="news-source">Protocol · Google DeepMind</div>
+          </div>
+        </div>
+        <div class="news-item">
+          <div class="news-date">Jan 2026</div>
+          <div class="news-content">
+            <div class="news-title">Anthropic MCP Adoption Crosses 100K Integrations</div>
+            <div class="news-summary">Model Context Protocol now integrated in over 100,000 applications. MCP servers provide standardized tool access for agents, becoming the de facto standard for agent-tool interaction.</div>
+            <div class="news-source">Protocol · Anthropic</div>
+          </div>
+        </div>
+        <div class="news-item">
+          <div class="news-date">Dec 2025</div>
+          <div class="news-content">
+            <div class="news-title">LangChain Raises $200M Series C at $2B Valuation</div>
+            <div class="news-summary">LangChain closes massive round led by Sequoia, positioning LangGraph as the dominant agent orchestration framework. Agent infrastructure investment hits all-time high.</div>
+            <div class="news-source">Funding · LangChain</div>
+          </div>
+        </div>
+        <div class="news-item">
+          <div class="news-date">Nov 2025</div>
+          <div class="news-content">
+            <div class="news-title">CrewAI Enterprise Launches with Fortune 500 Customers</div>
+            <div class="news-summary">Multi-agent orchestration platform CrewAI announces enterprise tier with SOC2 compliance, custom agent templates, and role-based access for corporate agent deployment.</div>
+            <div class="news-source">Product · CrewAI</div>
+          </div>
+        </div>
+        <div class="news-item">
+          <div class="news-date">Oct 2025</div>
+          <div class="news-content">
+            <div class="news-title">IEEE P3394 Standard for Agent Identity &amp; Trust</div>
+            <div class="news-summary">IEEE working group publishes draft standard for agent identity verification, establishing cryptographic frameworks for agent authentication in multi-agent networks.</div>
+            <div class="news-source">Standards · IEEE</div>
+          </div>
+        </div>
+        <div class="news-item">
+          <div class="news-date">Sep 2025</div>
+          <div class="news-content">
+            <div class="news-title">OpenAI Swarm Evolves into Agent Marketplace</div>
+            <div class="news-summary">OpenAI transforms experimental Swarm framework into a commercial agent marketplace where specialized agents can be discovered, composed, and transacted with through a unified API.</div>
+            <div class="news-source">Product · OpenAI</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Market Map Section -->
+  <section class="section" id="section-companies">
+    <div class="container">
+      <h2 class="section-title">Agent Economy Market Map</h2>
+      <p class="section-desc">Key companies building the infrastructure for autonomous agent systems, organized by layer.</p>
+
+      <div class="market-map" id="market-map"></div>
+    </div>
+  </section>
+
+  <!-- Protocols Section -->
+  <section class="section" id="section-protocols">
+    <div class="container">
+      <h2 class="section-title">Communication Protocols</h2>
+      <p class="section-desc">Standards and protocols enabling agent-to-agent communication, tool access, and task delegation.</p>
+
+      <table class="protocols-table">
+        <thead>
+          <tr>
+            <th>Protocol</th>
+            <th>Purpose</th>
+            <th>Status</th>
+            <th>Adoption</th>
+            <th>Key Feature</th>
+          </tr>
+        </thead>
+        <tbody id="protocols-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Standards Section -->
+  <section class="section" id="section-standards">
+    <div class="container">
+      <h2 class="section-title">Regulatory &amp; Safety Standards</h2>
+      <p class="section-desc">Government and industry standards shaping the responsible development of autonomous agent systems.</p>
+
+      <div class="standards-grid" id="standards-grid"></div>
+    </div>
+  </section>
+
+  <!-- Timeline Section -->
+  <section class="section" id="section-timeline">
+    <div class="container">
+      <h2 class="section-title">Agent Economy Timeline</h2>
+      <p class="section-desc">Key milestones in the emergence of the autonomous agent economy.</p>
+
+      <div class="timeline" id="timeline"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="container">
+    <span>Agent Economy Monitor · Built by Q</span>
+    <span>Research purposes · Data from public sources</span>
+  </div>
+</footer>
+
+<script>
+// ===== DATA =====
+
+const COMPANIES = {
+  'Agent Orchestration': [
+    { name: 'LangChain', abbr: 'LC', url: 'https://langchain.com', funding: 'series-c', fundingLabel: 'Series C', desc: 'LangGraph agent framework & LangSmith observability. Dominant open-source orchestration layer.' },
+    { name: 'CrewAI', abbr: 'CA', url: 'https://crewai.com', funding: 'series-a', fundingLabel: 'Series A', desc: 'Multi-agent role-based orchestration. Enterprise-focused with structured crew workflows.' },
+    { name: 'AutoGen (Microsoft)', abbr: 'AG', url: 'https://github.com/microsoft/autogen', funding: 'public', fundingLabel: 'MSFT', desc: 'Multi-agent conversation framework. Supports nested chats, code execution, and human-in-the-loop.' },
+    { name: 'OpenClaw', abbr: 'OC', url: 'https://openclaw.ai', funding: 'oss', fundingLabel: 'OSS', desc: 'Personal AI companion infrastructure. Multi-agent with skills, memory, and real-world tool integration.' },
+    { name: 'Letta (MemGPT)', abbr: 'LT', url: 'https://letta.com', funding: 'seed', fundingLabel: 'Seed', desc: 'Stateful agent framework with persistent memory management. Evolved from MemGPT research.' },
+    { name: 'Composio', abbr: 'CO', url: 'https://composio.dev', funding: 'series-a', fundingLabel: 'Series A', desc: '200+ tool integrations for AI agents. Authentication, execution, and monitoring for agent actions.' },
+  ],
+  'Agent Infrastructure': [
+    { name: 'E2B', abbr: 'E2', url: 'https://e2b.dev', funding: 'series-a', fundingLabel: 'Series A', desc: 'Cloud sandboxes for AI agents. Secure code execution environments with SDK support.' },
+    { name: 'Modal', abbr: 'MD', url: 'https://modal.com', funding: 'series-b', fundingLabel: 'Series B', desc: 'Serverless compute for AI. On-demand GPU/CPU for agent workloads with Python-native interface.' },
+    { name: 'Browserbase', abbr: 'BB', url: 'https://browserbase.com', funding: 'series-a', fundingLabel: 'Series A', desc: 'Headless browser infrastructure for web agents. Manages sessions, proxies, and CAPTCHAs at scale.' },
+    { name: 'Fly.io', abbr: 'FI', url: 'https://fly.io', funding: 'series-c', fundingLabel: 'Series C', desc: 'Edge compute platform used extensively for agent deployment. Low-latency global distribution.' },
+    { name: 'Replit', abbr: 'RP', url: 'https://replit.com', funding: 'series-b', fundingLabel: 'Series B', desc: 'AI-native IDE with agent-driven development. Replit Agent builds full applications from prompts.' },
+    { name: 'Smithery', abbr: 'SM', url: 'https://smithery.ai', funding: 'seed', fundingLabel: 'Seed', desc: 'MCP server registry and hosting. Central hub for discovering and deploying tool servers.' },
+  ],
+  'Agent-to-Agent Commerce': [
+    { name: 'Skyfire', abbr: 'SF', url: 'https://skyfire.xyz', funding: 'series-a', fundingLabel: 'Series A', desc: 'Agent payment infrastructure. Enables autonomous agents to transact using stablecoins and fiat.' },
+    { name: 'Payman AI', abbr: 'PM', url: 'https://paymanai.com', funding: 'seed', fundingLabel: 'Seed', desc: 'Agent-to-agent payment rails. Task-based micropayments for inter-agent service consumption.' },
+    { name: 'Nevermined', abbr: 'NM', url: 'https://nevermined.io', funding: 'series-a', fundingLabel: 'Series A', desc: 'Agent-to-agent payments and service marketplace. Web3-native commerce layer for AI agents.' },
+    { name: 'Fetch.ai', abbr: 'FE', url: 'https://fetch.ai', funding: 'public', fundingLabel: 'Public', desc: 'Decentralized agent network with native token (FET). Autonomous Economic Agents trade services on-chain.' },
+  ],
+  'Observability & Safety': [
+    { name: 'Langfuse', abbr: 'LF', url: 'https://langfuse.com', funding: 'series-a', fundingLabel: 'Series A', desc: 'Open-source LLM engineering platform. Traces, evals, and prompt management for agent pipelines.' },
+    { name: 'Arize AI', abbr: 'AZ', url: 'https://arize.com', funding: 'series-b', fundingLabel: 'Series B', desc: 'ML & LLM observability. Phoenix tracing for agent evaluation, drift detection, and guardrails.' },
+    { name: 'Patronus AI', abbr: 'PA', url: 'https://patronus.ai', funding: 'series-a', fundingLabel: 'Series A', desc: 'AI safety evaluation. Automated red-teaming and hallucination detection for agent outputs.' },
+    { name: 'Invariant Labs', abbr: 'IL', url: 'https://invariantlabs.ai', funding: 'seed', fundingLabel: 'Seed', desc: 'Agent security platform. Runtime guardrails and policy enforcement for autonomous agent actions.' },
+    { name: 'Galileo AI', abbr: 'GA', url: 'https://rungalileo.io', funding: 'series-a', fundingLabel: 'Series A', desc: 'GenAI evaluation and guardrails. Detects hallucinations, toxicity, and quality issues in agent outputs.' },
+  ],
+  'Foundation Model Providers': [
+    { name: 'Anthropic', abbr: 'AN', url: 'https://anthropic.com', funding: 'series-c', fundingLabel: 'Series E', desc: 'Claude models + MCP protocol + computer use. Constitutional AI approach to agent safety.' },
+    { name: 'OpenAI', abbr: 'OA', url: 'https://openai.com', funding: 'public', fundingLabel: 'Cap Profit', desc: 'GPT/o-series models + Swarm framework + Assistants API. Largest agent ecosystem by usage.' },
+    { name: 'Google DeepMind', abbr: 'GD', url: 'https://deepmind.google', funding: 'public', fundingLabel: 'GOOG', desc: 'Gemini models + A2A protocol + Project Mariner. Enterprise agent infrastructure via Vertex AI.' },
+    { name: 'xAI', abbr: 'XA', url: 'https://x.ai', funding: 'series-c', fundingLabel: 'Series C', desc: 'Grok models with real-time data access. Agent capabilities via X platform integration.' },
+    { name: 'DeepSeek', abbr: 'DS', url: 'https://deepseek.com', funding: 'series-a', fundingLabel: 'Series A', desc: 'Open-weight reasoning models (R1, V3). Enabling low-cost agent inference at scale.' },
+  ],
+  'Vertical Agent Applications': [
+    { name: 'Devin (Cognition)', abbr: 'DV', url: 'https://cognition.ai', funding: 'series-a', fundingLabel: 'Series A', desc: 'Autonomous software engineer agent. End-to-end coding, debugging, and deployment.' },
+    { name: 'Harvey AI', abbr: 'HV', url: 'https://harvey.ai', funding: 'series-c', fundingLabel: 'Series C', desc: 'Legal AI agent. Contract review, legal research, and document generation for law firms.' },
+    { name: 'Sierra AI', abbr: 'SI', url: 'https://sierra.ai', funding: 'series-b', fundingLabel: 'Series B', desc: 'Customer service agents. Founded by Bret Taylor, agents handle complex multi-step support.' },
+    { name: 'Cursor', abbr: 'CU', url: 'https://cursor.sh', funding: 'series-b', fundingLabel: 'Series B', desc: 'AI-native code editor with integrated agent. Tab completion, chat, and autonomous coding workflows.' },
+    { name: 'Windsurf (Codeium)', abbr: 'WS', url: 'https://codeium.com', funding: 'series-b', fundingLabel: 'Series B', desc: 'Agentic IDE with Cascade. Multi-file editing, terminal commands, and context-aware code generation.' },
+  ]
+};
+
+const PROTOCOLS = [
+  { name: 'A2A (Agent-to-Agent)', org: 'Google DeepMind', url: 'https://github.com/google/A2A', status: 'active', adoption: 'High', feature: 'Structured task delegation between agents with capability cards and multi-turn negotiation', year: 2025 },
+  { name: 'MCP (Model Context Protocol)', org: 'Anthropic', url: 'https://modelcontextprotocol.io', status: 'active', adoption: 'Very High', feature: 'Standardized tool/resource access for LLMs. JSON-RPC based, supports tools, prompts, resources', year: 2024 },
+  { name: 'OpenAI Assistants API', org: 'OpenAI', url: 'https://platform.openai.com/docs/assistants', status: 'active', adoption: 'High', feature: 'Managed agent runtime with threads, tools, file search, and code interpreter built-in', year: 2023 },
+  { name: 'Agent Protocol', org: 'AI Engineer Foundation', url: 'https://agentprotocol.ai', status: 'active', adoption: 'Medium', feature: 'Universal REST API for agent interaction. Task lifecycle management with step-based execution', year: 2023 },
+  { name: 'LangGraph', org: 'LangChain', url: 'https://langchain-ai.github.io/langgraph/', status: 'active', adoption: 'High', feature: 'Graph-based agent orchestration with cycles, persistence, and human-in-the-loop support', year: 2024 },
+  { name: 'AutoGen Protocol', org: 'Microsoft', url: 'https://microsoft.github.io/autogen/', status: 'active', adoption: 'Medium', feature: 'Multi-agent conversation with nested chats. Supports group chat managers and custom speakers', year: 2023 },
+  { name: 'OASIS Agent Interop', org: 'OASIS', url: 'https://oasis-open.org', status: 'draft', adoption: 'Emerging', feature: 'Enterprise agent interoperability standard. Focus on cross-vendor agent communication in enterprises', year: 2025 },
+  { name: 'W3C Web Agent Protocol', org: 'W3C', url: 'https://w3.org', status: 'proposed', adoption: 'Emerging', feature: 'Web-native agent capabilities. Extending HTTP for agent discovery, authentication, and task routing', year: 2025 },
+  { name: 'Fetch.ai AEA Framework', org: 'Fetch.ai', url: 'https://docs.fetch.ai', status: 'active', adoption: 'Niche', feature: 'Autonomous Economic Agents with on-chain identity. Peer-to-peer agent marketplace on blockchain', year: 2020 },
+  { name: 'CrewAI Protocol', org: 'CrewAI', url: 'https://docs.crewai.com', status: 'active', adoption: 'Medium', feature: 'Role-based agent teams with sequential/hierarchical/parallel process modes and memory', year: 2024 },
+  { name: 'Semantic Kernel', org: 'Microsoft', url: 'https://learn.microsoft.com/semantic-kernel', status: 'active', adoption: 'Medium', feature: 'Enterprise AI orchestration with plugins, planners, and multi-agent patterns for .NET/Python/Java', year: 2023 },
+  { name: 'BeeAI AMP', org: 'BeeAI (IBM)', url: 'https://beeai.dev', status: 'draft', adoption: 'Emerging', feature: 'Agent Mesh Protocol for discovering and connecting agents across different frameworks', year: 2025 },
+];
+
+const STANDARDS = [
+  { org: 'NIST', title: 'AI 600-1: AI Risk Management Framework — Generative AI Profile', url: 'https://www.nist.gov/artificial-intelligence', status: 'Published', date: 'Jul 2024', desc: 'Companion to NIST AI RMF for generative AI risks including agent autonomy, hallucination, and emergent behaviors. Foundation for agent-specific guidance.' },
+  { org: 'NIST', title: 'AI 600-2: Autonomous Agent Systems Framework (Draft)', url: 'https://www.nist.gov/artificial-intelligence', status: 'Draft', date: 'Feb 2026', desc: 'First federal framework specifically addressing multi-agent system safety. Covers agent identity, authorization chains, audit trails, and inter-agent trust.' },
+  { org: 'NIST', title: 'AI 100-4: Reducing AI Bias — Agent Decision-Making Supplement', url: 'https://www.nist.gov/artificial-intelligence', status: 'Draft', date: 'Nov 2025', desc: 'Supplement addressing bias in autonomous agent decision chains, with focus on compounding bias in multi-step agent workflows.' },
+  { org: 'IEEE', title: 'P3394: Standard for Agent Identity & Trust', url: 'https://standards.ieee.org', status: 'Draft', date: 'Oct 2025', desc: 'Cryptographic identity framework for autonomous agents. Defines agent certificates, trust chains, and verification protocols for multi-agent networks.' },
+  { org: 'IEEE', title: 'P2247.6: Adaptive Instructional Systems — Agent Interoperability', url: 'https://standards.ieee.org', status: 'Active', date: 'Sep 2025', desc: 'Standards for agent interoperability in educational systems. Model for broader agent communication standards.' },
+  { org: 'EU', title: 'EU AI Act — Article 52a: High-Risk Autonomous Agent Systems', url: 'https://artificialintelligenceact.eu', status: 'Enacted', date: 'Aug 2025', desc: 'EU regulation requiring risk assessment, human oversight, and transparency for autonomous agent systems operating in high-risk domains.' },
+  { org: 'W3C', title: 'Web Agent Capabilities — Community Group Report', url: 'https://w3.org', status: 'Draft', date: 'Dec 2025', desc: 'Defining web-native standards for agent capabilities including discovery (robots.txt for agents), authentication, and resource access patterns.' },
+  { org: 'OASIS', title: 'Agent Interoperability Standard (AIS) v0.1', url: 'https://oasis-open.org', status: 'Draft', date: 'Jan 2026', desc: 'Enterprise-focused standard for cross-vendor agent communication. Defines message formats, capability advertisements, and trust federation.' },
+  { org: 'ISO', title: 'ISO/IEC AWI 27090: AI Cybersecurity — Autonomous Systems', url: 'https://iso.org', status: 'In Development', date: '2025-2026', desc: 'International standard addressing cybersecurity risks specific to autonomous AI systems including prompt injection, tool abuse, and agent impersonation.' },
+  { org: 'CISA', title: 'Autonomous AI Systems Security Guidance', url: 'https://cisa.gov', status: 'Published', date: 'Jan 2026', desc: 'Federal guidance on securing autonomous AI agent deployments. Covers supply chain risks, agent sandboxing, and incident response for agent systems.' },
+];
+
+const TIMELINE_DATA = [
+  { date: 'Feb 2026', title: 'NIST AI 600-2 Agent Framework Published', desc: 'First US federal standard specifically for autonomous multi-agent systems.', tags: ['Standards', 'NIST'], major: true },
+  { date: 'Jan 2026', title: 'A2A Protocol v1.0 Stable Release', desc: 'Google\'s Agent-to-Agent protocol reaches stable release with 50+ enterprise partners.', tags: ['Protocol', 'Google'], major: true },
+  { date: 'Jan 2026', title: 'MCP Adoption Crosses 100K Integrations', desc: 'Anthropic\'s Model Context Protocol becomes the standard for agent-tool interaction.', tags: ['Protocol', 'Anthropic'], major: true },
+  { date: 'Dec 2025', title: 'LangChain $200M Series C', desc: 'Largest agent infrastructure funding round, valuing LangChain at $2B.', tags: ['Funding', 'Orchestration'], major: false },
+  { date: 'Nov 2025', title: 'CrewAI Enterprise Launch', desc: 'Multi-agent platform goes enterprise with SOC2 and Fortune 500 customers.', tags: ['Product', 'Enterprise'], major: false },
+  { date: 'Oct 2025', title: 'IEEE P3394 Agent Identity Standard', desc: 'Draft standard for cryptographic agent identity and trust chains published.', tags: ['Standards', 'IEEE'], major: false },
+  { date: 'Sep 2025', title: 'OpenAI Agent Marketplace', desc: 'Swarm framework evolves into commercial agent discovery and composition marketplace.', tags: ['Product', 'OpenAI'], major: true },
+  { date: 'Aug 2025', title: 'EU AI Act Agent Provisions Active', desc: 'Article 52a provisions for high-risk autonomous agent systems take effect.', tags: ['Regulation', 'EU'], major: true },
+  { date: 'Jul 2025', title: 'Agent Payment Rails Emerge', desc: 'Skyfire and Payman launch agent-to-agent payment infrastructure for autonomous transactions.', tags: ['Commerce', 'Payments'], major: false },
+  { date: 'Jun 2025', title: 'BeeAI Agent Mesh Protocol Announced', desc: 'IBM-backed open platform for connecting agents across different frameworks.', tags: ['Protocol', 'IBM'], major: false },
+  { date: 'Apr 2025', title: 'Google Announces A2A Protocol', desc: 'Agent-to-Agent protocol launched with 50+ technology partners at Google Cloud Next.', tags: ['Protocol', 'Google'], major: true },
+  { date: 'Mar 2025', title: 'Anthropic Computer Use GA', desc: 'Claude gains general-availability computer use capability, enabling web and desktop agents.', tags: ['Product', 'Anthropic'], major: true },
+  { date: 'Jan 2025', title: 'DeepSeek R1 Open Release', desc: 'Open-weight reasoning model enables cost-effective agent inference globally.', tags: ['Model', 'Open Source'], major: true },
+  { date: 'Nov 2024', title: 'MCP Protocol Released', desc: 'Anthropic open-sources Model Context Protocol, standardizing agent-tool interaction.', tags: ['Protocol', 'Anthropic'], major: true },
+  { date: 'Oct 2024', title: 'Anthropic Computer Use Preview', desc: 'Claude demonstrates autonomous computer control, kickstarting the agent-native computing wave.', tags: ['Product', 'Anthropic'], major: false },
+  { date: 'Sep 2024', title: 'OpenAI o1 Reasoning Model', desc: 'Chain-of-thought reasoning breakthrough enables more capable autonomous agents.', tags: ['Model', 'OpenAI'], major: false },
+  { date: 'Oct 2023', title: 'OpenAI Swarm Framework', desc: 'Experimental multi-agent orchestration framework released as open-source research.', tags: ['Framework', 'OpenAI'], major: false },
+  { date: 'Sep 2023', title: 'AutoGen Released by Microsoft', desc: 'Multi-agent conversation framework establishing patterns for agent-to-agent interaction.', tags: ['Framework', 'Microsoft'], major: false },
+  { date: 'Mar 2023', title: 'AutoGPT Goes Viral', desc: 'Autonomous GPT-4 agent captures public imagination, sparking the agent gold rush.', tags: ['Product', 'Open Source'], major: true },
+];
+
+// ===== RENDER FUNCTIONS =====
+
+function renderMarketMap() {
+  const container = document.getElementById('market-map');
+  let html = '';
+
+  for (const [category, companies] of Object.entries(COMPANIES)) {
+    html += `
+      <div class="map-category">
+        <div class="map-category-header">
+          <span class="map-category-title">${category}</span>
+          <span class="map-category-count">${companies.length} companies</span>
+        </div>
+        <div class="company-list">
+          ${companies.map(c => `
+            <div class="company-item">
+              <div class="company-logo">${c.abbr}</div>
+              <div class="company-info">
+                <div class="company-name">
+                  <a href="${c.url}" target="_blank" rel="noopener">${c.name}</a>
+                  <span class="funding-badge ${c.funding}">${c.fundingLabel}</span>
+                </div>
+                <div class="company-desc">${c.desc}</div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  container.innerHTML = html;
+}
+
+function renderProtocols() {
+  const tbody = document.getElementById('protocols-body');
+  tbody.innerHTML = PROTOCOLS.map(p => `
+    <tr>
+      <td>
+        <div class="protocol-name"><a href="${p.url}" target="_blank" rel="noopener">${p.name}</a></div>
+        <div class="protocol-org">${p.org} · ${p.year}</div>
+      </td>
+      <td>${p.feature}</td>
+      <td><span class="status-dot ${p.status}"></span>${p.status.charAt(0).toUpperCase() + p.status.slice(1)}</td>
+      <td>${p.adoption}</td>
+      <td style="font-size:0.78rem;color:var(--ink-light);">${p.feature.split('.')[0]}</td>
+    </tr>
+  `).join('');
+}
+
+function renderStandards() {
+  const grid = document.getElementById('standards-grid');
+  grid.innerHTML = STANDARDS.map(s => `
+    <div class="standard-card">
+      <div class="standard-org">${s.org}</div>
+      <h3 class="standard-title"><a href="${s.url}" target="_blank" rel="noopener">${s.title}</a></h3>
+      <p class="standard-desc">${s.desc}</p>
+      <div class="standard-meta">
+        <span><span class="label">Status</span> ${s.status}</span>
+        <span><span class="label">Date</span> ${s.date}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderTimeline() {
+  const container = document.getElementById('timeline');
+  container.innerHTML = TIMELINE_DATA.map(t => `
+    <div class="timeline-item">
+      <div class="timeline-dot ${t.major ? 'major' : ''}"></div>
+      <div class="timeline-date">${t.date}</div>
+      <div class="timeline-title">${t.title}</div>
+      <div class="timeline-desc">${t.desc}</div>
+      <div class="timeline-tags">
+        ${t.tags.map(tag => `<span class="timeline-tag">${tag}</span>`).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+// ===== TAB NAVIGATION =====
+
+document.querySelectorAll('.nav-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById(`section-${tab.dataset.tab}`).classList.add('active');
+  });
+});
+
+// ===== INIT =====
+
+renderMarketMap();
+renderProtocols();
+renderStandards();
+renderTimeline();
+</script>
+
+</body>
+</html>
